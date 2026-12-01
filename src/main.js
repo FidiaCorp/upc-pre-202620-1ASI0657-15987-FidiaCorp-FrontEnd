@@ -1,34 +1,15 @@
-import { createApp } from 'vue'
-import './style.css'
+import { createApp, watch } from 'vue'
 import App from './App.vue'
-import {
-    Button,
-    Column,
-    ConfirmationService,
-    ConfirmDialog,
-    DataTable,
-    FloatLabel,
-    InputText,
-    Select,
-    SelectButton,
-    Textarea,
-    Toolbar
-} from "primevue";
+import router from './router/index.js'
+import './style.css'
+import { session } from './account/session.js'
+
+watch(() => session.token, (token) => {
+  if (!token && !session.ending && router.currentRoute.value.meta.requiresAuth) {
+    router.replace({ name: 'login', query: { expired: '1', redirect: router.currentRoute.value.fullPath } })
+  }
+})
 
 createApp(App)
-    .use(i18n)
-    .use(router)
-    .use(pinia)
-    .use(PrimeVue, {theme: {preset: Material}, ripple: true})
-    .use(ConfirmationService)
-    .component('pv-button',         Button)
-    .component('pv-column',         Column)
-    .component('pv-confirm-dialog', ConfirmDialog)
-    .component('pv-data-table',     DataTable)
-    .component('pv-float-label',    FloatLabel)
-    .component('pv-input-text',     InputText)
-    .component('pv-select',         Select)
-    .component('pv-select-button',  SelectButton)
-    .component('pv-textarea',       Textarea)
-    .component('pv-toolbar',        Toolbar)
-    .mount('#app')
+  .use(router)
+  .mount('#app')
